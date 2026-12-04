@@ -5,7 +5,7 @@ from diffusers import StableDiffusionPipeline, EulerAncestralDiscreteScheduler
 
 # 1. 本地模型与输出路径配置
 base_model_path = "../sd-1.5/SD1.5_AbyssOrangeMix2_sfw_pruned_fp16_with_VAE.safetensors"  # 确认实际后缀(.safetensors 或 .ckpt)
-lora_path = "../sd-1.5/your_lora.safetensors"  # 替换为你的 SD 1.5 LoRA 实际路径
+lora_path = "../sd-1.5/loras/your_lora.safetensors"  # 替换为你的 SD 1.5 LoRA 实际路径
 output_dir = "./outputs"
 os.makedirs(output_dir, exist_ok=True)
 
@@ -30,8 +30,8 @@ pipe.to("mps")
 pipe.enable_attention_slicing()
 
 # 6. 提示词配置（AOM2 属于二次元模型，搭配质量词与 LoRA 触发词效果最佳）
-prompt = "masterpiece, best quality, 1girl, solo, trigger_word, detailed eyes, soft lighting"
-negative_prompt = "(worst quality, low quality:1.4), lowres, bad anatomy, bad hands, missing fingers, extra digit, fewer digits, cropped, jpeg artifacts, signature, watermark, blurry"
+prompt = "1girl, solo, long hair, water, yellow eyes, green hair, colored skin, medium breasts, floating hair, blackSkin, detailed, illustration, trending artstation, digital painting,symmetric,atmospheric lighting"
+negative_prompt = "bokeh,depth-of-field, dof,ugly, deformed, malformed,outlined iris, extra limb, mutation, poorly drawn, lowres, bad anatomy, bad hands, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry"
 
 # 7. 执行生图（AOM2 强烈建议设置 clip_skip=2）
 seed = 42
@@ -42,7 +42,7 @@ image = pipe(
     height=768,
     num_inference_steps=28,
     guidance_scale=7.5,
-    # clip_skip=2,
+    # clip_skip=2, # pip install "transformers<5.0.0"
     generator=torch.Generator("mps").manual_seed(seed)
 ).images[0]
 

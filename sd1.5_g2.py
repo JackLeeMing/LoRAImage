@@ -4,8 +4,8 @@ import torch
 from diffusers import StableDiffusionPipeline, EulerAncestralDiscreteScheduler
 
 # 1. 本地模型与输出路径配置
-base_model_path = "../sd15/SD1.5_AbyssOrangeMix2_sfw_pruned_fp16_with_VAE.safetensors"  # 确认实际后缀(.safetensors 或 .ckpt)
-lora_path = "../sd15/your_lora.safetensors"  # 替换为你的 SD 1.5 LoRA 实际路径
+base_model_path = "../sd-1.5/SD1.5_AbyssOrangeMix2_sfw_pruned_fp16_with_VAE.safetensors"  # 确认实际后缀(.safetensors 或 .ckpt)
+lora_path = "../sd-1.5/your_lora.safetensors"  # 替换为你的 SD 1.5 LoRA 实际路径
 output_dir = "./outputs"
 os.makedirs(output_dir, exist_ok=True)
 

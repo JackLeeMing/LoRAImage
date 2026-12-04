@@ -2,8 +2,8 @@ import torch
 from diffusers import StableDiffusionXLPipeline, EulerAncestralDiscreteScheduler
 
 # 1. 指向本地模型文件路径
-base_model_path = "./Illustrious-XL-v0.1.safetensors"
-lora_path = "./risa.safetensors"
+base_model_path = "./models/Illustrious-XL-v0.1.safetensors"
+lora_path = "./models/risa.safetensors"
 
 # 2. 加载 SDXL / Illustrious 底模（使用 float16 节省内存）
 pipe = StableDiffusionXLPipeline.from_single_file(

@@ -8,7 +8,7 @@ testing-project
 __pycache__
 
 app/*.log
-
+/models/
 venv/*
 .env
 scripts/.env

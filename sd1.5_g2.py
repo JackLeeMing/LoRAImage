@@ -42,7 +42,7 @@ image = pipe(
     height=768,
     num_inference_steps=28,
     guidance_scale=7.5,
-    clip_skip=2,
+    # clip_skip=2,
     generator=torch.Generator("mps").manual_seed(seed)
 ).images[0]
 

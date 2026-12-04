@@ -40,5 +40,5 @@ image = pipe(
 ).images[0]
 
 # 8. 保存结果
-image.save("output.png")
+image.save("./outputs/output.png")
 print("生成完成：output.png")

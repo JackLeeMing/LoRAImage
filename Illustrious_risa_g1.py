@@ -1,6 +1,8 @@
 import torch
 from diffusers import StableDiffusionXLPipeline, EulerAncestralDiscreteScheduler
-
+import os
+from datetime import datetime
+output_dir = "./outputs"
 # 1. 指向本地模型文件路径
 base_model_path = "../illustrious/Illustrious_blueberrypiev2.safetensors" # Illustrious-XL-v0.1.safetensors
 lora_path = "../illustrious/Illustrious_IL_Risa.safetensors"
@@ -28,6 +30,7 @@ prompt = 'masterpiece, best quality, highres, newest, scenary, 1girl, solo, offi
 negative_prompt = "lowres, bad quality, worst quality, low quality, bad anatomy, jpeg artifacts, signature, watermark, bad hands, mutated hands, six fingers, extra fingers"
 
 # 7. 执行生图（clip_skip=2 对应页面 Usage Tips）
+seed=42
 image = pipe(
     prompt=prompt,
     negative_prompt=negative_prompt,
@@ -36,9 +39,11 @@ image = pipe(
     num_inference_steps=28,
     guidance_scale=7.0,
     clip_skip=2,
-    generator=torch.Generator("mps").manual_seed(42)
+    generator=torch.Generator("mps").manual_seed(seed)
 ).images[0]
 
 # 8. 保存结果
-image.save("./outputs/output.png")
-print("生成完成：output.png")
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+output_path = os.path.join(output_dir, f"illustrious_{timestamp}_seed{seed}.png")
+image.save(output_path)
+print(f"生成完成：{output_path}")

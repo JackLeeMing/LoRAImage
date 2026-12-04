@@ -56,6 +56,6 @@ image = pipe(
 
 # 7. 生成带时间戳的文件名并保存结果
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-output_path = os.path.join(output_dir, f"zimage_{timestamp}.png")
+output_path = os.path.join(output_dir, f"z_image_base_{timestamp}.png")
 image.save(output_path)
 print(f"生成完成：{output_path}")

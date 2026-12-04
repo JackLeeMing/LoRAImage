@@ -2,8 +2,8 @@ import torch
 from diffusers import StableDiffusionXLPipeline, EulerAncestralDiscreteScheduler
 
 # 1. 指向本地模型文件路径
-base_model_path = "./models/Illustrious-XL-v0.1.safetensors"
-lora_path = "./models/risa.safetensors"
+base_model_path = "../illustrious/Illustrious_blueberrypiev2.safetensors" # Illustrious-XL-v0.1.safetensors
+lora_path = "../illustrious/Illustrious_IL_Risa.safetensors"
 
 # 2. 加载 SDXL / Illustrious 底模（使用 float16 节省内存）
 pipe = StableDiffusionXLPipeline.from_single_file(
@@ -24,15 +24,15 @@ pipe.to("mps")
 pipe.enable_attention_slicing()
 
 # 6. 提示词配置（包含页面 Trigger Words）
-prompt = '''masterpiece, best quality, highres, newest, scenary, 1girl, solo, official style, <lora:IL_Risa:1>, risa, purple eyes, side ponytail, large breasts, white shirt, plaid skirt, black socks, looking away, blush, annoyed, sitting on bed, crossed legs, arms at sides'''
+prompt = '''risa, purple eyes, side ponytail, large breasts,masterpiece, best quality, highres, newest, scenary, 1girl, solo, official style, <lora:IL_Risa:1>, risa, purple eyes, side ponytail, large breasts, white shirt, plaid skirt, black socks, looking away, blush, annoyed, sitting on bed, crossed legs, arms at sides'''
 negative_prompt = "lowres, bad quality, worst quality, low quality, bad anatomy, jpeg artifacts, signature, watermark, bad hands, mutated hands, six fingers, extra fingers"
 
 # 7. 执行生图（clip_skip=2 对应页面 Usage Tips）
 image = pipe(
     prompt=prompt,
     negative_prompt=negative_prompt,
-    width=832,
-    height=1216,
+    width=1024,
+    height=1024,
     num_inference_steps=28,
     guidance_scale=7.0,
     clip_skip=2,

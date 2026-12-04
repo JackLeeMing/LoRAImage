@@ -24,7 +24,7 @@ pipe.to("mps")
 pipe.enable_attention_slicing()
 
 # 6. 提示词配置（包含页面 Trigger Words）
-prompt = 'masterpiece, best quality, highres, newest, scenary, 1girl, solo, official style, <lora:IL_Risa:1>, risa, purple eyes, side ponytail, large breasts, white shirt, plaid skirt, black socks, looking away, blush, annoyed, sitting on bed, crossed legs, arms at sides'
+prompt = 'masterpiece, best quality, highres, newest, scenary, 1girl, solo, official style,risa, purple eyes, side ponytail, large breasts, white shirt, plaid skirt, black socks, looking away, blush, annoyed, sitting on bed, crossed legs, arms at sides'
 negative_prompt = "lowres, bad quality, worst quality, low quality, bad anatomy, jpeg artifacts, signature, watermark, bad hands, mutated hands, six fingers, extra fingers"
 
 # 7. 执行生图（clip_skip=2 对应页面 Usage Tips）

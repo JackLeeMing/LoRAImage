@@ -1,0 +1,16 @@
+.vscode
+testing-project
+.mypy_cache
+.pyc
+.ipynb
+*.pyc
+.DS_Store
+__pycache__
+
+app/*.log
+
+venv/*
+.env
+scripts/.env
+scripts/backups/
+.idea/**/*

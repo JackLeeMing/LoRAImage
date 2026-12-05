@@ -4,8 +4,8 @@ import os
 from datetime import datetime
 output_dir = "./outputs"
 # 1. 指向本地模型文件路径
-base_model_path = "../illustrious/Illustrious_blueberrypiev2.safetensors" # Illustrious-XL-v0.1.safetensors
-lora_path = "../illustrious/Illustrious_IL_Risa.safetensors"
+base_model_path = "./Illustrious_blueberrypiev2.safetensors" # Illustrious-XL-v0.1.safetensors
+lora_path = "./Illustrious_IL_Risa.safetensors"
 
 # 2. 加载 SDXL / Illustrious 底模（使用 float16 节省内存）
 pipe = StableDiffusionXLPipeline.from_single_file(

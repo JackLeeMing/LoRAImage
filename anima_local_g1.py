@@ -1,16 +1,19 @@
 import os
-import torch
-from diffusers import DiffusionPipeline
 
-# 允许 MPS 在遇到未实现算子时自动回退到 CPU
+# 必须在 import torch 之前设置，允许 MPS 未实现算子自动回退到 CPU
 os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
 
-# ================= 配置区 =================
-# 方式一（默认）：本地 Diffusers 格式模型文件夹路径（目录内需包含 model_index.json）
-LOCAL_MODEL_DIR = "./models/Anima"
+import torch
+from diffusers import ModularPipeline
+from safetensors.torch import load_file
 
-# 方式二（可选）：如果下载的是单文件 .safetensors 权重，可改用下方加载逻辑
-# LOCAL_SINGLE_FILE = "./models/anima_v1.safetensors"
+# ================= 配置区 =================
+# 官方 Diffusers 底模（已缓存到本地后，可开启下方的 local_files_only=True 完全离线运行）
+BASE_MODEL_ID = "circlestone-labs/Anima-Base-v1.0-Diffusers"
+LOCAL_FILES_ONLY = True  # 若首次运行尚未缓存底模，请先改为 False
+
+# 本地社区单文件权重路径（如不替换底模，设为 None）
+CUSTOM_TRANSFORMER_FILE = "./models/Anima_NeoCuteBlendAnimaV1.safetensors"
 
 PROMPT = (
     "masterpiece, best quality, 1girl, silver hair, glowing blue eyes, "
@@ -24,54 +27,64 @@ HEIGHT = 1024
 NUM_INFERENCE_STEPS = 30
 GUIDANCE_SCALE = 4.5
 SEED = 42
-OUTPUT_PATH = "anima_local_output.png"
+OUTPUT_PATH = "./outputs/anima_local_output.png"
 # ==========================================
+
+
+def load_custom_transformer(pipe, file_path: str, base_model_id: str, dtype: torch.dtype):
+    """优先使用 from_single_file 加载；若失败则回退到直接注入 state_dict"""
+    print(f"正在加载本地单文件权重替换 Transformer: {file_path}")
+    transformer_cls = type(pipe.transformer)
+
+    try:
+        custom_transformer = transformer_cls.from_single_file(
+            file_path,
+            config=base_model_id,
+            subfolder="transformer",
+            torch_dtype=dtype,
+            local_files_only=True,
+        )
+        pipe.transformer = custom_transformer
+        print("通过 from_single_file 加载成功。")
+        return
+    except Exception as e:
+        print(f"from_single_file 加载失败（{e}），切换为直接注入 state_dict...")
+
+    state_dict = load_file(file_path)
+    cleaned_dict = {}
+    for k, v in state_dict.items():
+        for prefix in ("model.diffusion_model.", "net."):
+            if k.startswith(prefix):
+                k = k[len(prefix):]
+        cleaned_dict[k] = v.to(dtype=dtype)
+
+    missing, unexpected = pipe.transformer.load_state_dict(cleaned_dict, strict=False)
+    print(f"权重注入完成 | 缺失键: {len(missing)} | 多余键: {len(unexpected)}")
+    if len(missing) > 10 or len(unexpected) > 10:
+        print("提示：缺失或多余键较多，该单文件可能是 ComfyUI 专用键名格式，成图效果可能异常。")
 
 
 def main():
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     dtype = torch.bfloat16 if device == "mps" else torch.float32
 
-    print(f"正在从本地加载模型: {LOCAL_MODEL_DIR} | 设备: {device} | 精度: {dtype}")
+    print(f"设备: {device} | 精度: {dtype}")
+    print(f"正在初始化 Anima ModularPipeline: {BASE_MODEL_ID}")
 
-    # --- 加载本地 Diffusers 目录（完全离线） ---
-    pipe = DiffusionPipeline.from_pretrained(
-        LOCAL_MODEL_DIR,
-        torch_dtype=dtype,
-        local_files_only=True,
-        trust_remote_code=True,
+    pipe = ModularPipeline.from_pretrained(
+        BASE_MODEL_ID,
+        local_files_only=LOCAL_FILES_ONLY,
     )
+    pipe.load_components(dtype=dtype)
 
-    # --- 如果你是单文件 .safetensors，注释上方代码，取消下方注释 ---
-    # pipe = DiffusionPipeline.from_single_file(
-    #     LOCAL_SINGLE_FILE,
-    #     torch_dtype=dtype,
-    #     local_files_only=True,
-    # )
+    if CUSTOM_TRANSFORMER_FILE and os.path.exists(CUSTOM_TRANSFORMER_FILE):
+        load_custom_transformer(pipe, CUSTOM_TRANSFORMER_FILE, BASE_MODEL_ID, dtype)
+    elif CUSTOM_TRANSFORMER_FILE:
+        print(f"未找到单文件权重 {CUSTOM_TRANSFORMER_FILE}，将使用默认底模权重。")
 
     pipe.to(device)
 
-    # 统一内存优化
-    pipe.enable_attention_slicing()
-    # 如需进一步降低内存占用，可取消下方注释：
-    # pipe.enable_vae_slicing()
-
-    # ================= 本地 LoRA 加载区（按需取消注释开启） =================
-    # LORA_DIR = "./loras"
-    # LORA_WEIGHT_NAME = "anima_custom_lora.safetensors"
-    # LORA_SCALE = 0.8
-    #
-    # pipe.load_lora_weights(
-    #     LORA_DIR,
-    #     weight_name=LORA_WEIGHT_NAME,
-    #     adapter_name="anima_lora",
-    #     local_files_only=True,
-    # )
-    # pipe.set_adapters(["anima_lora"], adapter_weights=[LORA_SCALE])
-    # # 如需将 LoRA 融合进底模以加快推理速度，可额外开启：
-    # # pipe.fuse_lora(lora_scale=LORA_SCALE)
-    # =======================================================================
-
+    # 使用 CPU Generator 保证 MPS 上的随机种子可复现
     generator = torch.Generator(device="cpu").manual_seed(SEED)
 
     print("开始生图...")

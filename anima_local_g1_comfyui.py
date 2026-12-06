@@ -1,8 +1,8 @@
 import os
-
+os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
 # 必须在 import torch 之前设置，允许 MPS 未实现算子自动回退到 CPU
 os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
-
+from datetime import datetime
 import torch
 from diffusers import ModularPipeline
 from safetensors.torch import load_file
@@ -11,9 +11,12 @@ from safetensors.torch import load_file
 # 官方 Diffusers 底模（已缓存到本地后，可开启下方的 local_files_only=True 完全离线运行）
 BASE_MODEL_ID = "circlestone-labs/Anima-Base-v1.0-Diffusers"
 LOCAL_FILES_ONLY = True  # 若首次运行尚未缓存底模，请先改为 False
-
+output_dir = "./outputs"
 # 本地社区单文件权重路径（如不替换底模，设为 None）
-CUSTOM_TRANSFORMER_FILE = "./models/Anima_NeoCuteBlendAnimaV1.safetensors"
+# Anima_miaomiao20harem20Anima202.safetensors
+MODEL_FILE = "Anima_NeoCuteBlendAnimaV1.safetensors"
+# "Anima_miaomiao20harem20Anima202.safetensors"  黑色
+CUSTOM_TRANSFORMER_FILE = f"./models/{MODEL_FILE}"
 
 PROMPT = (
     "masterpiece, best quality, 1girl, silver hair, glowing blue eyes, "
@@ -27,7 +30,9 @@ HEIGHT = 1024
 NUM_INFERENCE_STEPS = 30
 GUIDANCE_SCALE = 4.5
 SEED = 42
-OUTPUT_PATH = "./outputs/anima_local_output.png"
+
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+OUTPUT_PATH = os.path.join(output_dir, f"anima_{timestamp}.png")
 # ==========================================
 
 

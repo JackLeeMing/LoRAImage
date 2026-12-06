@@ -6,7 +6,8 @@ output_dir = "./outputs"
 model_id = "stable-diffusion-v1-5/stable-diffusion-v1-5"
 
 
-pipe = StableDiffusionPipeline.from_pretrained(model_id, torch_dtype=torch.float16)
+pipe = StableDiffusionPipeline.from_pretrained(model_id, dtype=torch.float16)
+# torch_dtype=torch.float16
 pipe = pipe.to("mps")
 
 prompt = "a photo of an astronaut riding a horse on mars and with girls"

@@ -16,3 +16,4 @@ scripts/.env
 scripts/backups/
 .idea/**/*
 /outputs/
+/loras/

@@ -33,7 +33,7 @@ if USE_TURBO_LORA:
     # 方式 A：加载本地已下载的 Turbo LoRA (.safetensors)
     pipe.load_lora_weights(
         "./loras",  # 存放 LoRA 文件的目录
-        weight_name="qwen2.1-hina_QwenImage2.1_asianMix_v4.0-R4.safetensors",
+        weight_name="qwen2.1-detail-fix-2.0.safetensors",
         adapter_name="turbo",
     )
     pipe.set_adapters(["turbo"], adapter_weights=[1.0])
@@ -43,8 +43,7 @@ if USE_TURBO_LORA:
 # ==========================================
 # 3. 推理参数配置（自动随 Turbo 开关切换）
 # ==========================================
-prompt = '''A Japanese woman, compact youthful facial proportions, soft rounded cheeks with natural baby fat, short rounded chin, distinctly downturned tareme doe eyes, prominent plump under-eye aegyo-sal, gentle curved soft eyebrows, petite soft-button nose, small pouty mouth with translucent glossy pink lips, translucent matte alabaster skin, prominent pink blush swept high on the cheekbones directly under the eyes (Igari style makeup), delicate see-through pieced bangs (shishi bangs), innocent feminine Japanese aesthetic, soft diffused warm light.
-A young East Asian woman with long dark hair styled in a half-up, loose ponytail gazes softly at the viewer. She wears blue patterned yukata with white floral motifs, fabric texture visible under soft natural light casting gentle shadows. Her skin is fair; rosy blush on cheeks, subtle pink lips enhance youthful innocence eyes large and expressive. Background features blurred blue wooden stairs or railing suggesting outdoor setting, possibly near water — bokeh effect enhances depth. Lighting is diffused daylight creating cool tones dominating scene, contrasted by warm highlights on face and clothing. Composition centers subject slightly off-center following rule of thirds, leading lines from stairs draw eye inward overall aesthetic evokes nostalgic film photography with slight grain and vignette edges, romantic yet serene mood conveyed through color palette of blues whites soft pinks.'''
+prompt = '''An intricate surreal vision of the Dimension of Knowledge: an infinite cathedral-library suspended outside ordinary space, its architecture formed from interlocking books, luminous equations, anatomical diagrams, star charts, musical notation, and translucent layers of written language. Vast staircases spiral in impossible directions around a radiant geometric mind at the center, while rivers of ink flow upward into constellations and colossal glass neurons branch through the sky. Doorways open into miniature worlds representing forgotten histories, unrealized inventions, extinct languages, and unanswered questions; masked archivists made of folded paper quietly rearrange the laws of reality. Dense symbolic detail, recursive structures, elegant visual paradoxes, awe-inspiring scale, deep jewel tones illuminated by gold and cyan light, painterly realism, crisp focal hierarchy, atmospheric depth, sophisticated surrealism, no ordinary modern objects, no readable text.,'''
 
 # 原版模式：true_cfg_scale > 1.0 且传入 negative_prompt 才会启用 CFG
 # Turbo 模式：固定 8 步，true_cfg_scale=1.0（负向词不生效，速度翻倍）
@@ -55,7 +54,7 @@ if USE_TURBO_LORA:
 else:
     num_steps = 40
     true_cfg_scale = 3.0  # 推荐 2.0 ~ 4.0；设为 1.0 则关闭 CFG
-    negative_prompt = "blurry, low quality, distorted text, watermark, extra fingers"
+    negative_prompt = "artifacts, gpt-image, washed-out colors, low quality, low resolution, AI slop, deviantart, sloppy lines, rough sketch, blurry, indistinct, missing fingers, badly drawn hands, nipples visible through clothing, navel visible through clothing"
 
 # ==========================================
 # 4. 生成并保存

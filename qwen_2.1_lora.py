@@ -33,7 +33,7 @@ if USE_TURBO_LORA:
     # 方式 A：加载本地已下载的 Turbo LoRA (.safetensors)
     pipe.load_lora_weights(
         "./loras",  # 存放 LoRA 文件的目录
-        weight_name="qwen2.1-StudioGhibliDarkFairytaleQwen2.1.safetensors",
+        weight_name="qwen2.1-hina_QwenImage2.1_asianMix_v4.0-R4.safetensors",
         adapter_name="turbo",
     )
     pipe.set_adapters(["turbo"], adapter_weights=[1.0])
@@ -43,7 +43,8 @@ if USE_TURBO_LORA:
 # ==========================================
 # 3. 推理参数配置（自动随 Turbo 开关切换）
 # ==========================================
-prompt = 'Studio Ghibli Dark Fairytale,dark fairytales. Watercolor backgrounds and cel-shaded characters, ethereal lighting, fantastical natural environments, whimsical yet haunting, a black cat with glowing eyes, a mysterious forest, a hidden magical village, cinematic composition, intricate details, soft color palette, enchanting atmosphere, mystical creatures, captivating storytelling, dreamlike quality, delicate brushwork, subtle textures, atmospheric perspective, imaginative world-building, evocative mood, surreal elements, magical realism, whimsical charm'
+prompt = '''A Japanese woman, compact youthful facial proportions, soft rounded cheeks with natural baby fat, short rounded chin, distinctly downturned tareme doe eyes, prominent plump under-eye aegyo-sal, gentle curved soft eyebrows, petite soft-button nose, small pouty mouth with translucent glossy pink lips, translucent matte alabaster skin, prominent pink blush swept high on the cheekbones directly under the eyes (Igari style makeup), delicate see-through pieced bangs (shishi bangs), innocent feminine Japanese aesthetic, soft diffused warm light.
+A young East Asian woman with long dark hair styled in a half-up, loose ponytail gazes softly at the viewer. She wears blue patterned yukata with white floral motifs, fabric texture visible under soft natural light casting gentle shadows. Her skin is fair; rosy blush on cheeks, subtle pink lips enhance youthful innocence eyes large and expressive. Background features blurred blue wooden stairs or railing suggesting outdoor setting, possibly near water — bokeh effect enhances depth. Lighting is diffused daylight creating cool tones dominating scene, contrasted by warm highlights on face and clothing. Composition centers subject slightly off-center following rule of thirds, leading lines from stairs draw eye inward overall aesthetic evokes nostalgic film photography with slight grain and vignette edges, romantic yet serene mood conveyed through color palette of blues whites soft pinks.'''
 
 # 原版模式：true_cfg_scale > 1.0 且传入 negative_prompt 才会启用 CFG
 # Turbo 模式：固定 8 步，true_cfg_scale=1.0（负向词不生效，速度翻倍）

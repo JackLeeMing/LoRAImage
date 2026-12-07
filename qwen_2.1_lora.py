@@ -15,7 +15,7 @@ os.makedirs(output_dir, exist_ok=True)
 
 pipe = QwenImage21Pipeline.from_pretrained(
     "Qwen/Qwen-Image-2.1",
-    torch_dtype=torch.bfloat16,
+    dtype=torch.bfloat16,
     # 下载完成后如需纯离线运行，取消下面这行注释：
     # local_files_only=True,
 ).to("mps")
@@ -43,10 +43,7 @@ if USE_TURBO_LORA:
 # ==========================================
 # 3. 推理参数配置（自动随 Turbo 开关切换）
 # ==========================================
-prompt = (
-    'A neon shop sign that reads "小太菊在干嘛？吃了没？", '
-    "rainy night, reflections on wet pavement"
-)
+prompt = 'Studio Ghibli Dark Fairytale,dark fairytales. Watercolor backgrounds and cel-shaded characters, ethereal lighting, fantastical natural environments, whimsical yet haunting, a black cat with glowing eyes, a mysterious forest, a hidden magical village, cinematic composition, intricate details, soft color palette, enchanting atmosphere, mystical creatures, captivating storytelling, dreamlike quality, delicate brushwork, subtle textures, atmospheric perspective, imaginative world-building, evocative mood, surreal elements, magical realism, whimsical charm'
 
 # 原版模式：true_cfg_scale > 1.0 且传入 negative_prompt 才会启用 CFG
 # Turbo 模式：固定 8 步，true_cfg_scale=1.0（负向词不生效，速度翻倍）

@@ -27,13 +27,13 @@ pipe = QwenImage21Pipeline.from_pretrained(
 # 2. 可选：Turbo LoRA 加速开关（默认关闭）
 #    开启方式：取消下方注释，并将下方参数改为 8 步、true_cfg_scale=1.0
 # ==========================================
-USE_TURBO_LORA = False
+USE_TURBO_LORA = True
 
 if USE_TURBO_LORA:
     # 方式 A：加载本地已下载的 Turbo LoRA (.safetensors)
     pipe.load_lora_weights(
         "./loras",  # 存放 LoRA 文件的目录
-        weight_name="qwen_image_2.1_turbo_lora_avg_rank_178_bf16.safetensors",
+        weight_name="qwen2.1-StudioGhibliDarkFairytaleQwen2.1.safetensors",
         adapter_name="turbo",
     )
     pipe.set_adapters(["turbo"], adapter_weights=[1.0])
@@ -76,6 +76,6 @@ image = images[0]
 print(f"Image size: {image.size}")
 
 mode_tag = "turbo" if USE_TURBO_LORA else "base"
-output_path = os.path.join(output_dir, f"Qwen_Image_2.1_{mode_tag}_{int(time.time())}.png")
+output_path = os.path.join(output_dir, f"Qwen_Image_lora_2.1_{mode_tag}_{int(time.time())}.png")
 image.save(output_path)
 print(f"Saved: {output_path}")

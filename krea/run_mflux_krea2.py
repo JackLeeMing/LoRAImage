@@ -4,14 +4,28 @@ import os
 from datetime import datetime
 
 output_dir = "../outputs"
+
+portrcait_loras = [
+    "krea2-Cc-Ins风-人像.safetensors",
+    "krea2-Cc-丰盈-人像.safetensors",
+    "krea2-Cc-天魔-身材.safetensors",
+    "krea2-Cc风情万种-人像.safetensors"
+]
+
+style_loras = [
+  "krea2-Cc-MJ-风格滤镜.safetensors",
+  "krea2-Cc-MJ-影视柔光.safetensors",
+  "krea2-Cc风情万种-风格.safetensors",
+]s
+
 # 1. 加载模型并同时挂载多个 LoRA
 model = Krea2(
     model_config=ModelConfig.krea2(),
     model_path="mflux-community/krea-2-turbo-mflux-bf16",  # 也可填本地路径；不填则默认加载官方权重
     # quantize=8,  # 如需节省显存，可取消注释开启 8-bit 或 4-bit 量化
     lora_paths=[
-        "../loras/krea2-portrait.safetensors",
-        "../loras/krea2-Cc-MJ-风格滤镜.safetensors",
+        portrait_loras[0] 
+        style_loras[0],
     ],
     lora_scales=[1.0, 1.1],  # 与 lora_paths 一一对应
 )

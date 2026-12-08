@@ -24,8 +24,8 @@ model = Krea2(
     model_path="mflux-community/krea-2-turbo-mflux-bf16",  # 也可填本地路径；不填则默认加载官方权重
     # quantize=8,  # 如需节省显存，可取消注释开启 8-bit 或 4-bit 量化
     lora_paths=[
-        portrait_loras[0] 
-        style_loras[0],
+        f"../loras/{portrcait_loras[0]}", 
+        f"../loras/{style_loras[0]}",
     ],
     lora_scales=[1.0, 1.1],  # 与 lora_paths 一一对应
 )

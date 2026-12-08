@@ -9,7 +9,7 @@ from diffusers import QwenImage21Pipeline
 pipe = QwenImage21Pipeline.from_pretrained("Qwen/Qwen-Image-2.1", dtype=torch.bfloat16).to("mps")
 
 images = pipe(
-    prompt="A neon shop sign that reads \"小太菊在干嘛？\", rainy night, reflections on wet pavement",
+    prompt="皮短裙漂亮性感美女，全身照，黑皮短裙，中国面孔，长发飘逸，微笑着看向镜头，光影柔和，背景虚化，高清写实风格",
     width=1024, 
     height=1024,
     num_inference_steps=40,

@@ -16,7 +16,7 @@ style_loras = [
   "krea2-Cc-MJ-风格滤镜.safetensors",
   "krea2-Cc-MJ-影视柔光.safetensors",
   "krea2-Cc风情万种-风格.safetensors",
-]s
+]
 
 # 1. 加载模型并同时挂载多个 LoRA
 model = Krea2(

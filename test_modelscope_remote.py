@@ -20,7 +20,7 @@ response = requests.post(
     headers={**common_headers, "X-ModelScope-Async-Mode": "true"},
     data=json.dumps({
         "model": "taeny1314/Krea-2-Turbo-BSSN", # ModelScope Model-Id, required
-        "prompt": "漂亮性感的猫女，白色系女还，身穿黑色皮短裙，白色漏脐上衣，黑色长筒网袜，黑色高跟鞋，性感诱惑，二次元动漫风格，高清渲染，精致细腻，光影效果，唯美画面，艺术感强,对着镜头比手势✌️, 8k", # Prompt, required
+        "prompt": "漂亮性感的猫女，白色系女还，身穿黑色皮短裙，白色漏脐上衣，黑色半身网袜，黑色高跟鞋，性感诱惑，写实风格, 中国风国画兰花背景, 高清渲染，精致细腻，光影效果，唯美画面，艺术感强,对着镜头比手势✌️, 8k", # Prompt, required
     }, ensure_ascii=False).encode('utf-8')
 )
 

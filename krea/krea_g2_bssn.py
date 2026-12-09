@@ -47,7 +47,7 @@ image = pipe(
     prompt,
     height=HEIGHT,
     width=WIDTH,
-    seed=seed,
+    seed=BASE_SEED,
     num_inference_steps=NUM_STEPS,
     cfg_scale=CFG_SCALE,
     mu=MU,

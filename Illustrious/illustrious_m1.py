@@ -1,7 +1,7 @@
 import os
 import glob
+import argparse
 from datetime import datetime
-
 # 若 from_single_file 需要拉取 SDXL 配置文件，走镜像避免超时
 os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 
@@ -26,8 +26,6 @@ CFG_SCALE = 6.0                   # 推荐 5.0~7.0
 CLIP_SKIP = 2                     # Illustrious 系列推荐 clip_skip=2
 
 # ================= LoRA 开关配置 =================
-USE_LORA = False                  # 总开关：True 加载下方 LoRA，False 纯底模出图
-
 # 多 LoRA 混合配置：(文件名, 权重)
 ACTIVE_LORAS = [
     ("Jiziyueliang-novaAsianXL_illustriousV70-v1.0-000010.safetensors", 1.0),
@@ -49,7 +47,22 @@ NEGATIVE_PROMPT = (
 )
 
 
+def parse_args():
+    env_use_lora = os.getenv("USE_LORA", "false").strip().lower() in ("1", "true", "yes", "on")
+    parser = argparse.ArgumentParser(description="WAI-illustrious-SDXL-v17 生图脚本")
+    parser.add_argument(
+        "--use-lora",
+        action=argparse.BooleanOptionalAction,
+        default=env_use_lora,
+        help="是否加载 LoRA（支持 --use-lora / --no-use-lora，也支持环境变量 USE_LORA=1）",
+    )
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
+    use_lora = args.use_lora
+
     device = "mps" if torch.backends.mps.is_available() else (
         "cuda" if torch.cuda.is_available() else "cpu"
     )
@@ -83,7 +96,7 @@ def main():
     pipe.to(device)
 
     # 4. 根据开关决定是否加载 LoRA
-    if USE_LORA and ACTIVE_LORAS:
+    if use_lora and ACTIVE_LORAS:
         adapter_names, adapter_weights = [], []
         for idx, (lora_name, weight) in enumerate(ACTIVE_LORAS):
             if weight == 0:
@@ -120,7 +133,7 @@ def main():
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    suffix = "lora" if (USE_LORA and ACTIVE_LORAS) else "base"
+    suffix = "lora" if (use_lora and ACTIVE_LORAS) else "base"
     output_path = os.path.join(OUTPUT_DIR, f"wai_illustrious_v17_{suffix}_{timestamp}.png")
     image.save(output_path)
     print(f"生成完成：{output_path}")

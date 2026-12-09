@@ -6,7 +6,24 @@ os.environ["DIFFSYNTH_SKIP_DOWNLOAD"] = "True"
 
 from modelscope import snapshot_download
 from diffsynth.pipelines.krea2 import Krea2Pipeline, ModelConfig
+import diffsynth.models.krea2_dit as krea2_dit
 import torch
+
+
+_orig_rope = krea2_dit.rope
+
+def _mps_safe_rope(pos: torch.Tensor, dim: int, theta: float = 1e4, ntk: float = 1.0) -> torch.Tensor:
+    if pos.device.type == "mps":
+        out = _orig_rope(pos.to("cpu"), dim, theta, ntk)
+        if out.dtype == torch.float64:
+            out = out.to(torch.float32)
+        elif out.dtype == torch.complex128:
+            out = out.to(torch.complex64)
+        return out.to(pos.device)
+    return _orig_rope(pos, dim, theta, ntk)
+
+krea2_dit.rope = _mps_safe_rope
+
 
 OUTPUT_DIR = "../outputs"
 WIDTH = 1024                  # 图像宽度（建议为 16 或 64 的倍数）
@@ -54,6 +71,6 @@ image = pipe(
 )
 #
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-output_path = os.path.join(OUTPUT_DIR, f"Krea-2-Turbo-BSSN_c1-st10000_{timestamp}.png")
+output_path = os.path.join(OUTPUT_DIR, f"krea-2-turbo-bssn_c1-st10000_{timestamp}.png")
 image.save(output_path)
 print(f"生成完成：{output_path}")

@@ -8,7 +8,7 @@ from modelscope import snapshot_download
 from diffsynth.pipelines.krea2 import Krea2Pipeline, ModelConfig
 import torch
 
-OUTPUT_DIR = "./outputs"
+OUTPUT_DIR = "../outputs"
 WIDTH = 1024                  # 图像宽度（建议为 16 或 64 的倍数）
 HEIGHT = 1024                 # 图像高度（建议为 16 或 64 的倍数）
 BASE_SEED = 42                # 起始随机种子（每张图自动递增，设为 None 则随机）

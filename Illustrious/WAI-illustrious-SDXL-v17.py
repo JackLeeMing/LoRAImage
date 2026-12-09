@@ -11,7 +11,7 @@ from diffusers import StableDiffusionXLPipeline, EulerAncestralDiscreteScheduler
 
 
 # ================= 基础配置 =================
-MODEL_ID = "qsdq2423432/novaAsianXL_illustriousV70" # "HingXuan/WAI-illustrious-SDXL-v17"
+MODEL_ID = "HingXuan/WAI-illustrious-SDXL-v17"
 LOCAL_FILES_ONLY = True          # 首次运行自动下载；已缓存到本地后可改为 True 纯离线运行
 
 OUTPUT_DIR = "../outputs"

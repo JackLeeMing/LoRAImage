@@ -8,7 +8,13 @@ from modelscope import snapshot_download
 from diffsynth.pipelines.krea2 import Krea2Pipeline, ModelConfig
 import torch
 
-output_dir = "./outputs"
+OUTPUT_DIR = "./outputs"
+WIDTH = 1024                  # 图像宽度（建议为 16 或 64 的倍数）
+HEIGHT = 1024                 # 图像高度（建议为 16 或 64 的倍数）
+BASE_SEED = 42                # 起始随机种子（每张图自动递增，设为 None 则随机）
+NUM_STEPS = 8                 # Turbo 模型推荐 8 步
+CFG_SCALE = 1.0               # Turbo 模型保持 1.0
+MU = 1.15                     # 调度器偏移参数
 # 自动从 MODELSCOPE_CACHE 中定位已下载的模型目录（纯离线，不联网）
 krea_dir = snapshot_download("krea/Krea-2-Turbo", local_files_only=True)
 qwen_vl_dir = snapshot_download("Qwen/Qwen3-VL-4B-Instruct", local_files_only=True)
@@ -38,11 +44,16 @@ pipe.load_lora(
 )
 
 image = pipe(
-    prompt, seed=0,
-    num_inference_steps=8, cfg_scale=1, mu=1.15,
+    prompt,
+    height=HEIGHT,
+    width=WIDTH,
+    seed=seed,
+    num_inference_steps=NUM_STEPS,
+    cfg_scale=CFG_SCALE,
+    mu=MU,
 )
-# 8. 生成带时间戳的文件名并保存结果（例如：sd15_20261204_160930.png）
+#
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-output_path = os.path.join(output_dir, f"Krea-2-Turbo-BSSN_c1-st10000_{timestamp}.png")
+output_path = os.path.join(OUTPUT_DIR, f"Krea-2-Turbo-BSSN_c1-st10000_{timestamp}.png")
 image.save(output_path)
 print(f"生成完成：{output_path}")
